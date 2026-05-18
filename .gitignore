@@ -1,0 +1,15 @@
+# Java
+backend-spring/target/
+
+# Node
+frontend-react/node_modules/
+frontend-react/dist/
+frontend-react/*.tsbuildinfo
+
+# Logs
+*.log
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

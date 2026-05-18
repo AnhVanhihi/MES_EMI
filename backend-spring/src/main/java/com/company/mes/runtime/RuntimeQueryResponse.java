@@ -1,0 +1,11 @@
+package com.company.mes.runtime;
+
+import java.util.List;
+import java.util.Map;
+
+public record RuntimeQueryResponse(
+        List<String> columns,
+        List<Map<String, Object>> rows,
+        int rowCount
+) {
+}

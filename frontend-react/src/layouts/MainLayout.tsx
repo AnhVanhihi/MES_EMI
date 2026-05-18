@@ -1,40 +1,28 @@
+import { Link, Outlet } from 'react-router-dom'
 
-export default function MainLayout({ children }: any) {
-
+export default function MainLayout() {
   return (
-    <div>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">MES Platform</div>
+        <nav>
+          <Link to="/sql-editor">SQL Editor</Link>
+          <Link to="/runtime">Runtime Query</Link>
+        </nav>
+      </aside>
 
-      <div style={{
-        height: 60,
-        background: '#111827',
-        color: 'white',
-        display: 'flex',
-        alignItems: 'center',
-        paddingLeft: 20
-      }}>
-        MES Platform
-      </div>
+      <main className="main-panel">
+        <header className="topbar">
+          <div>
+            <strong>Runtime Query Platform</strong>
+            <span>Phase 1</span>
+          </div>
+        </header>
 
-      <div style={{display:'flex'}}>
-
-        <div style={{
-          width: 220,
-          borderRight: '1px solid #ddd',
-          minHeight: '100vh',
-          padding: 20
-        }}>
-          <div>Setup</div>
-          <div>Designer</div>
-          <div>Runtime</div>
-          <div>Report</div>
-        </div>
-
-        <div style={{flex:1}}>
-          {children}
-        </div>
-
-      </div>
-
+        <section className="content">
+          <Outlet />
+        </section>
+      </main>
     </div>
   )
 }
