@@ -1,0 +1,16 @@
+
+{
+  "name": "mes-platform",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.0.0",
+    "axios": "^1.0.0",
+    "@monaco-editor/react": "^4.0.0"
+  }
+}
