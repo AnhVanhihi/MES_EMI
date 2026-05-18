@@ -1,73 +1,76 @@
-
 import Editor from '@monaco-editor/react'
 import { useState } from 'react'
-import axios from 'axios'
+import { api } from '../api'
+import type { SqlValidationResponse } from '../types'
 
-export default function SqlEditorPage() {
-
-  const [sql, setSql] = useState(`
-SELECT KEY_1 VENDOR_ID
-     , KEY_2 VENDOR_SITE_ID
+const starterSql = `SELECT KEY_1 AS VENDOR_ID,
+       KEY_2 AS VENDOR_SITE_ID
 FROM MGCMLAGDAT
 WHERE FACTORY = :P_FACTORY
-`)
+  AND KEY_1 = :P_VENDOR_ID`
 
-  const [params, setParams] = useState<string[]>([])
+export default function SqlEditorPage() {
+  const [sql, setSql] = useState(starterSql)
+  const [validation, setValidation] = useState<SqlValidationResponse | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   async function validate() {
+    setLoading(true)
+    setError('')
 
-    const res = await axios.post(
-      'http://localhost:8080/api/sql/validate',
-      { sql }
-    )
-
-    setParams(res.data.parameters)
+    try {
+      const response = await api.post<SqlValidationResponse>('/api/sql/validate', { sql })
+      setValidation(response.data)
+    } catch (exception) {
+      setError(exception instanceof Error ? exception.message : 'Unable to validate SQL')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <div>
-
-      <h3>DataSource Designer</h3>
-
-      <div style={{
-        display:'flex',
-        border:'1px solid #ddd',
-        height:500
-      }}>
-
-        <div style={{flex:1}}>
-          <Editor
-            height='100%'
-            defaultLanguage='sql'
-            value={sql}
-            onChange={(v)=>setSql(v || '')}
-          />
-        </div>
-
-        <div style={{
-          width:300,
-          borderLeft:'1px solid #ddd',
-          padding:16
-        }}>
-
-          <button onClick={validate}>
-            Validate SQL
+    <div className="page-grid">
+      <section className="card editor-card">
+        <div className="card-header">
+          <div>
+            <h1>SQL Editor</h1>
+            <p>Write Oracle SQL and detect named parameters like :P_FACTORY.</p>
+          </div>
+          <button disabled={loading} onClick={validate}>
+            {loading ? 'Validating...' : 'Validate SQL'}
           </button>
-
-          <h4>Parameters</h4>
-
-          {
-            params.map(p => (
-              <div key={p}>
-                :{p}
-              </div>
-            ))
-          }
-
         </div>
 
-      </div>
+        <Editor
+          defaultLanguage="sql"
+          height="520px"
+          onChange={(value) => setSql(value ?? '')}
+          options={{ minimap: { enabled: false }, fontSize: 14 }}
+          theme="vs-dark"
+          value={sql}
+        />
+      </section>
 
+      <aside className="card parameter-panel">
+        <h2>Parameter Panel</h2>
+        {error && <div className="alert error">{error}</div>}
+        {validation?.errors.map((item) => (
+          <div className="alert error" key={item}>{item}</div>
+        ))}
+
+        <div className="parameter-list">
+          {(validation?.parameters ?? []).map((param) => (
+            <span className="pill" key={param}>:{param}</span>
+          ))}
+          {validation && !validation.parameters.length && (
+            <div className="empty-state">No parameters detected.</div>
+          )}
+          {!validation && (
+            <div className="empty-state">Click Validate SQL to detect parameters.</div>
+          )}
+        </div>
+      </aside>
     </div>
   )
 }

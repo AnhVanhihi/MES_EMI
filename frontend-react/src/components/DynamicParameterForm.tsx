@@ -1,53 +1,52 @@
+import type { FormEvent } from 'react'
+import { useMemo } from 'react'
+
+type DynamicParameterFormProps = {
+  params: string[]
+  onSearch: (values: Record<string, string>) => void
+  loading?: boolean
+}
 
 export default function DynamicParameterForm({
   params,
-  onSearch
-}: any) {
+  onSearch,
+  loading = false
+}: DynamicParameterFormProps) {
+  const uniqueParams = useMemo(() => Array.from(new Set(params)), [params])
 
-  async function submit(e: any) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
 
-    e.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const values: Record<string, string> = {}
 
-    const formData = new FormData(e.target)
-
-    const values: any = {}
-
-    for (const [k, v] of formData.entries()) {
-      values[k] = v
+    for (const [key, value] of formData.entries()) {
+      values[key] = String(value)
     }
 
     onSearch(values)
   }
 
-  return (
-    <form onSubmit={submit}>
-
-      <div style={{
-        display:'flex',
-        gap:16,
-        marginBottom:20
-      }}>
-
-        {
-          params.map((p: string) => (
-            <div key={p}>
-
-              <div>{p}</div>
-
-              <input
-                name={p}
-              />
-
-            </div>
-          ))
-        }
-
-        <button type='submit'>
-          Search
-        </button>
-
+  if (!uniqueParams.length) {
+    return (
+      <div className="empty-state">
+        Validate SQL to auto-generate runtime parameters.
       </div>
+    )
+  }
 
+  return (
+    <form className="parameter-form" onSubmit={submit}>
+      {uniqueParams.map((param) => (
+        <label className="field" key={param}>
+          <span>{param}</span>
+          <input name={param} placeholder={`Enter ${param}`} />
+        </label>
+      ))}
+
+      <button disabled={loading} type="submit">
+        {loading ? 'Running...' : 'Run Query'}
+      </button>
     </form>
   )
 }

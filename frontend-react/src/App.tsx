@@ -1,23 +1,16 @@
-
+import { Navigate, Route, Routes } from 'react-router-dom'
 import MainLayout from './layouts/MainLayout'
-import SqlEditorPage from './pages/SqlEditorPage'
 import RuntimePage from './pages/RuntimePage'
+import SqlEditorPage from './pages/SqlEditorPage'
 
 export default function App() {
-
   return (
-    <MainLayout>
-
-      <div style={{padding:20}}>
-        <h2>MES Runtime Platform</h2>
-
-        <SqlEditorPage />
-
-        <hr />
-
-        <RuntimePage />
-      </div>
-
-    </MainLayout>
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route index element={<Navigate replace to="/sql-editor" />} />
+        <Route path="/sql-editor" element={<SqlEditorPage />} />
+        <Route path="/runtime" element={<RuntimePage />} />
+      </Route>
+    </Routes>
   )
 }
